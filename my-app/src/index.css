@@ -1,0 +1,86 @@
+/* ===== الألوان — مأخوذة بدقّة (قياس البكسل) من ملف Figma ===== */
+:root {
+  --cream: #fefbef;
+  --yellow-card: #ffedb3;
+  --yellow-nav: #fddf7f;
+  --yellow-deep: #ffc200;
+  --yellow-mid: #ffd242;
+  --green: #b9ea93;
+  --green-soft: #d6f4c0;
+  --green-card: #d6f4bf;
+  --blue: #76a2ee;
+  --blue-mid: #2963c7;
+  --blue-dark: #103d8a;
+  --pink: #f3b7e0;
+  --pink-light: #ff8eda;
+  --pink-deep: #f757c2;
+  --gray: #d9d9d9;
+  --brown: #4a2b0c;
+  --text: #3b2a14;
+  --ink-on-blue: #0b2556;
+  --red: #d62828;
+  --white: #ffffff;
+
+  --radius: 16px;
+  --tap: 48px; /* قانون Fitts: أقل مساحة نقر مريحة */
+  --font: 'Baloo Bhaijaan 2', 'Tajawal', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  direction: rtl;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: #f8f5e9;
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue-dark);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

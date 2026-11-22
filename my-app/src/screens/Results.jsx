@@ -1,0 +1,56 @@
+import { CATEGORIES, ACTIVITIES } from '../data.js';
+import EventCard from '../components/EventCard.jsx';
+
+export default function Results({ prefs, category, onCategory, favorites, onToggleFav, onOpen, onHomeActivities, onEditPrefs }) {
+const matches = ACTIVITIES.filter(
+  (a) =>
+    (!category || a.category === category) &&
+    a.price.min <= prefs.budget &&
+    a.hours <= prefs.hours &&
+    a.distanceKm.min <= prefs.distance
+).sort((a, b) => a.distanceKm.min - b.distanceKm.min);
+
+
+  return (
+    <main className="screen">
+      <div className="chips" role="group" aria-label="تصنيفات الفعاليات">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            className="chip"
+            aria-pressed={category === c.id}
+            aria-label={c.label}
+            title={c.label}
+            onClick={() => onCategory(category === c.id ? null : c.id)}
+          >
+            {c.icon}
+          </button>
+        ))}
+      </div>
+
+      {category && (
+        <p className="muted center" style={{ marginBottom: 8 }}>
+          التصنيف: {CATEGORIES.find((c) => c.id === category).label} — اضغط عليه مرة ثانية لإلغاء التصفية
+        </p>
+      )}
+
+      {matches.length ? (
+        <ul className="card-list">
+          {matches.map((a) => (
+            <EventCard key={a.id} activity={a} isFav={favorites.includes(a.id)} onOpen={onOpen} onToggleFav={onToggleFav} />
+          ))}
+        </ul>
+      ) : (
+        <div className="empty" role="status">
+          <p>ما لقينا فعاليات تناسب اختيارك 😅</p>
+          <button className="btn btn--blue btn--block" onClick={onEditPrefs}>عدّل تفضيلاتك</button>
+        </div>
+      )}
+
+      <p className="feedback-line">ماتلقيت اللي يعجبك؟</p>
+      <button className="btn btn--pink btn--block" onClick={onHomeActivities}>
+        جرّب فعالية في البيت..
+      </button>
+    </main>
+  );
+}
