@@ -10,7 +10,8 @@ import About from './screens/About.jsx';
 import OwnerForm from './screens/OwnerForm.jsx';
 import Success from './screens/Success.jsx';
 import Preferences from './screens/Preferences.jsx';
-import Results from './screens/Results.jsx';
+import Results, { getMatches } from './screens/Results.jsx';
+import useAdaptiveUX from './hooks/useAdaptiveUX.js';
 import Detail from './screens/Detail.jsx';
 import Favorites from './screens/Favorites.jsx';
 import HomeActivities from './screens/HomeActivities.jsx';
@@ -45,6 +46,7 @@ export default function App() {
   const [prefs, setPrefs] = useLocalStorage('ala-wein:prefs', { budget: 100, hours: 3, distance: 10 });
   const [category, setCategory] = useState(null);
   const [toast, setToast] = useState(null);
+  const adaptive = useAdaptiveUX();
 
   const current = stack[stack.length - 1];
   const push = (name, params = {}) => setStack((s) => [...s, { name, ...params }]);
@@ -85,17 +87,37 @@ export default function App() {
       case 'success':
         return <Success onBack={() => reset('login')} />;
       case 'preferences':
-        return <Preferences prefs={prefs} onChange={setPrefs} onSearch={() => push('results')} />;
+  return (
+    <Preferences
+      prefs={prefs}
+      onChange={setPrefs}
+      onFriction={adaptive.log}
+      onSearch={() => {
+        adaptive.recordSearch(
+          getMatches(prefs, category)
+        );
+
+        push('results');
+      }}
+    />
+  );
       case 'results':
         return (
           <Results
             prefs={prefs}
             category={category}
-            onCategory={setCategory}
+            onCategory={(next) => {
+  setCategory(next);
+
+  adaptive.recordSearch(
+    getMatches(prefs, next)
+  );
+}}
             favorites={favorites}
             onToggleFav={toggleFav}
             onOpen={(id) => push('detail', { id })}
             onHomeActivities={() => push('home-activities')}
+            onHomeDetail={(id) => push('home-activity-detail', { id })}
             onEditPrefs={() => push('preferences')}
           />
         );
@@ -130,7 +152,8 @@ export default function App() {
   const showHeader = current.name !== 'login';
 
   return (
-    <div className="phone">
+    <div className={`phone${
+  adaptive.contrast ? ' high-contrast' : ''}`}>
       {showHeader && (
         <Header
           canGoBack={stack.length > 1}
@@ -139,6 +162,49 @@ export default function App() {
           onOpenFavorites={() => current.name !== 'favorites' && push('favorites')}
         />
       )}
+    
+{showHeader && (
+  <div className="adaptive-tools">
+
+    {/* Accessibility contrast toggle */}
+    <button
+      className="btn btn--blue-soft"
+      aria-pressed={adaptive.contrast}
+      onClick={() =>
+        adaptive.setContrast(v => !v)
+      }
+    >
+      التباين العالي: {
+        adaptive.contrast ? 'مفعّل' : 'غير مفعّل'
+      }
+    </button>
+
+    {/* Real-time friction log */}
+    <details>
+
+      <summary>
+        سجل صعوبات الاستخدام
+      </summary>
+
+      <button onClick={() => adaptive.setLogs([])}>
+        مسح السجل
+      </button>
+
+      <ul>
+        {adaptive.logs.map((entry, i) => (
+          <li key={i}>
+            {entry.time} —
+            {entry.type} —
+            {entry.task} —
+            {entry.response}
+          </li>
+        ))}
+      </ul>
+
+    </details>
+
+  </div>
+)}
 
       {renderScreen()}
 

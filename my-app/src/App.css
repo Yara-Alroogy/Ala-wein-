@@ -483,3 +483,123 @@ textarea.field__input { min-height: 110px; resize: vertical; }
   flex-shrink: 0;
 }
 .steps-list { padding-inline-start: 22px; line-height: 2; font-size: 16px; }
+
+/* ==============================
+   STEP 2: ADAPTIVE UX
+   ============================== */
+
+/* Accessibility and friction log */
+.adaptive-tools {
+  padding: 8px 20px;
+  font-size: 13px;
+}
+
+.adaptive-tools details {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.adaptive-tools ul {
+  max-height: 180px;
+  overflow: auto;
+  padding: 12px;
+}
+
+/* Contextual guidance and alternatives */
+.adaptive-guidance,
+.adaptive-alternatives {
+  padding: 12px;
+  margin: 12px 0;
+  border: 2px solid var(--blue-mid);
+  border-radius: 16px;
+}
+
+.adaptive-guidance {
+  background: var(--green-soft);
+}
+
+/* Highlight the search button */
+.adaptive-highlight {
+  outline: 3px solid var(--blue-dark);
+  outline-offset: 4px;
+}
+
+/* High contrast mode */
+.phone.high-contrast {
+  background: #000;
+  color: #fff;
+}
+
+.phone.high-contrast :is(
+  main, header, nav, section, article,
+  div, li, p, h1, h2, h3, h4, label,
+  span, output, small, details, summary
+) {
+  background-color: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+}
+
+.phone.high-contrast :is(
+  button, input, textarea, select
+) {
+  background-color: #ff0 !important;
+  color: #000 !important;
+  border: 2px solid #fff !important;
+}
+
+.phone.high-contrast button span {
+  background-color: transparent !important;
+  color: #000 !important;
+}
+
+.phone.high-contrast :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.phone.high-contrast input[type=range] {
+  accent-color: #ff0;
+}
+
+/* Adaptive empty results screen */
+
+.adaptive-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  padding: 35px 15px;
+}
+
+.sad-face {
+  font-size: 110px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.adaptive-empty h2 {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--brown);
+  margin: 0;
+}
+
+.adaptive-empty p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--brown);
+  margin: 0 0 10px;
+}
+
+.adaptive-empty .btn {
+  width: 100%;
+}
+
+/* Accessibility support */
+
+.phone.high-contrast .adaptive-empty h2,
+.phone.high-contrast .adaptive-empty p {
+  color: #fff !important;
+}
