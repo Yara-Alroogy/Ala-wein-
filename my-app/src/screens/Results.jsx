@@ -77,7 +77,7 @@ export default function Results({
           </ul>
 
           <p className="feedback-line">
-            ماتلقيت اللي يعجبك؟
+            مالقيت اللي يعجبك؟
           </p>
 
           <button
