@@ -389,12 +389,51 @@ useEffect(() => {
   }
 
 
-  // Prevent unauthenticated access
+  
+// Prevent unauthenticated access
 
-  if (!account && current.name !== 'login') {
-    return (
-      <div className="phone">
-        <p role="status">جاري تسجيل الخروج...</p>
-      </div>
-    );
-  }}
+if (!account && current.name !== 'login') {
+  return (
+    <div className="phone">
+      <p role="status">جاري تسجيل الخروج...</p>
+    </div>
+  );
+}
+
+const showHeader = current.name !== 'login';
+
+return (
+  <div className="phone">
+
+    {showHeader && (
+      <Header
+        canGoBack={stack.length > 1}
+        onBack={back}
+        favoritesCount={favorites.length}
+        onLogout={logout}
+        onOpenFavorites={() =>
+          current.name !== 'favorites' &&
+          push('favorites')
+        }
+      />
+    )}
+
+    {renderScreen()}
+
+    {WITH_NAV.includes(current.name) && (
+      <BottomNav
+        activeId={NAV_ACTIVE[current.name]}
+        onNavigate={(id) => reset(id)}
+      />
+    )}
+
+    {toast && (
+      <Toast
+        {...toast}
+        onClose={closeToast}
+      />
+    )}
+
+  </div>
+);
+}
