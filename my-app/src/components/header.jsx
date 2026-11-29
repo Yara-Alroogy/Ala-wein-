@@ -1,14 +1,36 @@
-export default function Header({ canGoBack, onBack, favoritesCount, onOpenFavorites }) {
+
+export default function Header({
+  canGoBack,
+  onBack,
+  favoritesCount,
+  onOpenFavorites,
+  onLogout
+}) {
   return (
     <header className="app-header">
+
       <div className="app-header__actions">
         {canGoBack && (
-          <button className="icon-btn" onClick={onBack} aria-label="رجوع للشاشة السابقة">
+          <button
+            className="icon-btn"
+            onClick={onBack}
+            aria-label="رجوع للشاشة السابقة"
+          >
             ➜
           </button>
         )}
-        <h1 className="app-header__title">على وين؟</h1>
+
+        <h1 className="app-header__title">
+          على وين؟
+        </h1>
       </div>
+
+      <button
+        className="link-btn"
+        onClick={onLogout}
+      >
+        تسجيل الخروج
+      </button>
 
       <button
         className="icon-btn icon-btn--heart"
@@ -16,8 +38,14 @@ export default function Header({ canGoBack, onBack, favoritesCount, onOpenFavori
         aria-label={`مفضلاتك، عددها ${favoritesCount}`}
       >
         ♥
-        {favoritesCount > 0 && <span className="badge">{favoritesCount}</span>}
+
+        {favoritesCount > 0 && (
+          <span className="badge">
+            {favoritesCount}
+          </span>
+        )}
       </button>
+
     </header>
   );
 }
