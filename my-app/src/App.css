@@ -603,3 +603,129 @@ textarea.field__input { min-height: 110px; resize: vertical; }
 .phone.high-contrast .adaptive-empty p {
   color: #fff !important;
 }
+/* =====================================================================
+   تحسينات الوصول والتنقل (تُضاف في آخر الملف لتتغلّب على ما قبلها)
+   ===================================================================== */
+
+/* --- متغيرات: تباين أعلى + المنطقة الآمنة --- */
+:root {
+  --muted: #5a4a2c;          /* كان #7a6a4a — الآن تباين ٨٫٣:١ على الكريمي */
+  --ink-on-blue: #071a40;    /* نص داكن أوضح على الأزرق */
+  --placeholder-on-blue: #0a1f4a;
+  --red-strong: #b01e1e;     /* أحمر أغمق للنصوص الصغيرة */
+  --nav-h: 68px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+.muted, .field__help, .divider-text, .copyright { color: var(--muted); }
+.field__error, .hint-red { color: var(--red-strong); }
+.link-btn { color: var(--blue-dark); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.link-btn:hover { color: var(--blue-mid); }
+
+.field__input { color: var(--ink-on-blue); }
+.field__input::placeholder { color: var(--placeholder-on-blue); opacity: 1; }
+.field__input[aria-invalid='true'] { color: #4d0f0f; }
+.field__input[aria-invalid='true']::placeholder { color: #5c1a1a; opacity: 1; }
+
+/* --- ١) مساحة تمرير سفلية + المنطقة الآمنة: الشريط السفلي لا يغطي أي محتوى --- */
+.screen {
+  padding-bottom: calc(96px + var(--safe-b));
+}
+.bottom-nav {
+  height: calc(var(--nav-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+}
+.toast { bottom: calc(var(--nav-h) + var(--safe-b) + 12px); }
+
+/* --- شريط الإجراء الثابت لزر "ابحث" فوق الشريط السفلي --- */
+.screen--with-action { padding-bottom: calc(24px + var(--safe-b)); }
+.action-bar {
+  position: sticky;
+  bottom: calc(var(--nav-h) + var(--safe-b));
+  z-index: 5;
+  margin: 12px -20px 0;
+  padding: 12px 20px;
+  background: linear-gradient(to bottom, rgba(254, 251, 239, 0) 0%, var(--cream) 28%);
+}
+/* مساحة بعد شريط الإجراء كي لا يلتصق بالشريط السفلي عند نهاية التمرير */
+.screen--with-action::after {
+  content: '';
+  display: block;
+  height: calc(var(--nav-h) + var(--safe-b) - 12px);
+}
+
+/* --- الشاشات القصيرة: إخفاء الشريط السفلي في واجهة التفضيلات لتوفير المساحة --- */
+@media (max-height: 620px) {
+  .phone--focus .bottom-nav { display: none; }
+  .phone--focus .action-bar { bottom: var(--safe-b); }
+  .phone--focus .screen--with-action::after { height: 0; }
+}
+
+/* --- ٢) تحكم التفضيلات: − / + واختيارات سريعة --- */
+.section-title { color: var(--brown); font-weight: 800; font-size: 18px; margin-top: 6px; }
+
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper__btn {
+  flex: 0 0 var(--tap);
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--brown);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+  transition: transform 0.1s, filter 0.15s;
+}
+.stepper__btn:hover { filter: brightness(1.05); }
+.stepper__btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
+.stepper__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.stepper .slider { flex: 1; min-width: 0; }
+
+.quick-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-chip {
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--green);
+  color: var(--brown);
+  font-weight: 700;
+  font-size: 15px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.quick-chip:hover { background: var(--green-soft); }
+.quick-chip[aria-pressed='true'] { background: var(--green); border-color: #6fb23d; }
+
+/* --- حالة "تم تحديد الموقع" --- */
+.map-box--set { background: var(--green-soft); border: 2px solid #6fb23d; }
+.map-box__status { font-weight: 800; color: var(--brown); font-size: 17px; }
+.btn--small { min-height: var(--tap); font-size: 15px; padding: 6px 18px; }
+.spinner--dark { border-color: rgba(74, 43, 12, 0.3); border-top-color: var(--brown); width: 18px; height: 18px; }
+
+/* --- ٣) واجهة الدخول: فصل الحساب عن التصفح كضيف --- */
+.login-section {
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 18px;
+  padding: 16px;
+}
+.login-section__title { font-size: 17px; font-weight: 800; color: var(--brown); margin-bottom: 10px; }
+.login-section--guest { border: 2px dashed #8a7a55; background: transparent; }
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 2px; background: rgba(90, 74, 44, 0.3); }
+.btn--outline {
+  background: var(--white);
+  color: var(--blue-dark);
+  border: 2px solid var(--blue-dark);
+  box-shadow: none;
+}
+.btn--outline:hover { background: #eef3fd; filter: none; }
+.google-btn { border-color: #8a7a55; }

@@ -1,27 +1,5 @@
-
-import { auth, db } from './firebase.js';
-
-import {
-  onAuthStateChanged,
-  signOut
-} from 'firebase/auth';
-
-import {
-  collection,
-  doc,
-  onSnapshot,
-  setDoc,
-  deleteDoc
-} from 'firebase/firestore';
-
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState
-} from 'react';
-
-import Header from './components/header.jsx';
+import { useCallback, useState } from 'react';
+import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import Toast from './components/Toast.jsx';
 import useLocalStorage from './hooks/useLocalStorage.js';
@@ -38,9 +16,7 @@ import Favorites from './screens/Favorites.jsx';
 import HomeActivities from './screens/HomeActivities.jsx';
 import HomeActivityDetail from './screens/HomeActivityDetail.jsx';
 
-
-// Screens containing the bottom navigation bar
-
+// الشاشات التي تظهر فيها لوحة التنقل السفلية
 const WITH_NAV = [
   'about',
   'preferences',
@@ -51,9 +27,7 @@ const WITH_NAV = [
   'home-activity-detail',
 ];
 
-
-// Active navigation button for each screen
-
+// أي زر في الشريط السفلي يُضاء لكل شاشة
 const NAV_ACTIVE = {
   preferences: 'preferences',
   results: 'preferences',
@@ -64,261 +38,55 @@ const NAV_ACTIVE = {
   'home-activity-detail': 'home-activities',
 };
 
-
 export default function App() {
-
-  const [stack, setStack] = useState([
-    { name: 'login' }
-  ]);
-
-  const loginInProgress = useRef(false);
-
-  // Firebase authentication state
-
-  const [account, setAccount] = useState(undefined);
-
-  // Favorites database state
-
-  const [favoriteState, setFavoriteState] = useState({
-    uid: null,
-    ids: [],
-    ready: false
-  });
-
-  const favorites =
-    favoriteState.uid === account?.uid
-      ? favoriteState.ids
-      : [];
-
-  const [saving, setSaving] = useState(false);
-
-  const [prefs, setPrefs] = useLocalStorage(
-    'ala-wein:prefs',
-    {
-      budget: 100,
-      hours: 3,
-      distance: 10
-    }
-  );
-
+  // سجل التنقل: يسمح بالرجوع دائماً (Nielsen: التحكم والحرية للمستخدم)
+  const [stack, setStack] = useState([{ name: 'login' }]);
+  const [favorites, setFavorites] = useLocalStorage('ala-wein:favorites', []);
+  const [prefs, setPrefs] = useLocalStorage('ala-wein:prefs', { budget: 100, hours: 3, distance: 10 });
   const [category, setCategory] = useState(null);
   const [toast, setToast] = useState(null);
 
-
-// Detect and restore the logged-in account
-
-useEffect(() => {
-  return onAuthStateChanged(auth, (user) => {
-    setAccount(user);
-
-    if (user && !loginInProgress.current) {
-      setStack([{ name: 'preferences' }]);
-    }
-  });
-}, []);
-
-
-  // Retrieve favorites belonging to the current account
-
-  useEffect(() => {
-
-    if (!account) {
-      setFavoriteState({
-        uid: null,
-        ids: [],
-        ready: false
-      });
-
-      return;
-    }
-
-    const uid = account.uid;
-
-    return onSnapshot(
-      collection(db, 'users', uid, 'favorites'),
-
-      (snapshot) => {
-        setFavoriteState({
-          uid,
-          ids: snapshot.docs.map((d) => d.id),
-          ready: true
-        });
-      },
-
-      () => {
-        setToast({
-          message: 'تعذر تحميل المفضلة. حاول مجدداً.'
-        });
-      }
-    );
-
-  }, [account]);
-
-
-  // Reset the interface when the user logs out
-
-  useEffect(() => {
-
-    if (account === null) {
-      loginInProgress.current = false;
-
-      setStack([{ name: 'login' }]);
-      setToast(null);
-      setCategory(null);
-    }
-
-  }, [account]);
-
-
-  // Navigation functions
-
   const current = stack[stack.length - 1];
+  const push = (name, params = {}) => setStack((s) => [...s, { name, ...params }]);
+  const reset = (name, params = {}) => setStack([{ name, ...params }]);
+  const back = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+  const closeToast = useCallback(() => setToast(null), []);
 
-  const push = (name, params = {}) =>
-    setStack((s) => [...s, { name, ...params }]);
+  const nameOf = (id) => ACTIVITIES.find((a) => a.id === id)?.name ?? '';
 
-  const reset = (name, params = {}) =>
-    setStack([{ name, ...params }]);
-
-  const back = () =>
-    setStack((s) =>
-      s.length > 1 ? s.slice(0, -1) : s
-    );
-
-  const closeToast = useCallback(
-    () => setToast(null),
-    []
-  );
-
-  const nameOf = (id) =>
-    ACTIVITIES.find((a) => a.id === id)?.name ?? '';
-
-
-  // Add or remove favorites in Firebase Firestore
-
-  const toggleFav = async (id) => {
-
-    if (
-      !account ||
-      auth.currentUser?.uid !== account.uid ||
-      saving ||
-      !favoriteState.ready ||
-      favoriteState.uid !== account.uid
-    ) {
-      return;
-    }
-
-    setSaving(true);
-
-    const ref = doc(
-      db,
-      'users',
-      account.uid,
-      'favorites',
-      id
-    );
-
-    const removing = favorites.includes(id);
-
-    try {
-
-      if (removing) {
-        await deleteDoc(ref);
-      } else {
-        await setDoc(ref, {
-          activityId: id
-        });
-      }
-
+  const toggleFav = (id) => {
+    if (favorites.includes(id)) {
+      setFavorites(favorites.filter((f) => f !== id));
       setToast({
-        message: removing
-          ? `تمت إزالة ${nameOf(id)} من المفضلة`
-          : `تمت إضافة ${nameOf(id)} إلى مفضلاتك 💗`
+        message: `تمت إزالة ${nameOf(id)} من المفضلة`,
+        actionLabel: 'تراجع',
+        onAction: () => setFavorites((f) => [...f, id]),
       });
-
-    } catch (error) {
-
-      console.error('Firestore error:', error);
-
-      setToast({
-        message: 'تعذر حفظ التغيير. حاول مجدداً.'
-      });
-
-    } finally {
-      setSaving(false);
+    } else {
+      setFavorites([...favorites, id]);
+      setToast({ message: `تمت إضافة ${nameOf(id)} إلى مفضلاتك 💗` });
     }
   };
-
-
-  // Firebase logout
-
-  const logout = async () => {
-
-    try {
-
-      await signOut(auth);
-      reset('login');
-
-    } catch (error) {
-
-      setToast({
-        message: 'تعذر تسجيل الخروج.'
-      });
-
-    }
-  };
-
-
-  // Render application screens
 
   const renderScreen = () => {
-
     switch (current.name) {
-
       case 'login':
+        // بعد تسجيل الدخول → واجهة التفضيلات مباشرة
         return (
           <Login
-            onAuthStart={() => {
-              loginInProgress.current = true;
-            }}
-            onContinue={(role) =>
-              role === 'owner'
-                ? push('owner')
-                : reset('preferences')
-            }
+            onGoogle={() => reset('preferences')}
+            onGuest={() => reset('preferences')}
+            onContinue={(role) => (role === 'owner' ? push('owner') : reset('preferences'))}
           />
         );
-
       case 'about':
-        return (
-          <About
-            onStart={() => push('preferences')}
-          />
-        );
-
+        return <About onStart={() => push('preferences')} />;
       case 'owner':
-        return (
-          <OwnerForm
-            onSubmit={() => push('success')}
-          />
-        );
-
+        return <OwnerForm onSubmit={() => push('success')} />;
       case 'success':
-        return (
-          <Success
-            onBack={() => reset('preferences')}
-          />
-        );
-
+        return <Success onBack={() => reset('login')} />;
       case 'preferences':
-        return (
-          <Preferences
-            prefs={prefs}
-            onChange={setPrefs}
-            onSearch={() => push('results')}
-          />
-        );
-
+        return <Preferences prefs={prefs} onChange={setPrefs} onSearch={() => push('results')} />;
       case 'results':
         return (
           <Results
@@ -328,13 +96,10 @@ useEffect(() => {
             favorites={favorites}
             onToggleFav={toggleFav}
             onOpen={(id) => push('detail', { id })}
-            onHomeActivities={() =>
-              push('home-activities')
-            }
+            onHomeActivities={() => push('home-activities')}
             onEditPrefs={() => push('preferences')}
           />
         );
-
       case 'detail':
         return (
           <Detail
@@ -344,7 +109,6 @@ useEffect(() => {
             onDiscoverOthers={() => reset('results')}
           />
         );
-
       case 'favorites':
         return (
           <Favorites
@@ -354,86 +118,35 @@ useEffect(() => {
             onAdd={() => reset('results')}
           />
         );
-
       case 'home-activities':
-        return (
-          <HomeActivities
-            onStart={(id) =>
-              push('home-activity-detail', { id })
-            }
-          />
-        );
-
+        // زر "ابدأ!" → شاشة ما يحتاجه النشاط المختار
+        return <HomeActivities onStart={(id) => push('home-activity-detail', { id })} />;
       case 'home-activity-detail':
-        return (
-          <HomeActivityDetail
-            id={current.id}
-            onDone={back}
-          />
-        );
-
+        return <HomeActivityDetail id={current.id} onDone={back} />;
       default:
         return null;
     }
   };
 
+  const showHeader = current.name !== 'login';
 
-  // Wait for Firebase authentication
-
-  if (account === undefined) {
-    return (
-      <div className="phone">
-        <p role="status">جاري التحميل...</p>
-      </div>
-    );
-  }
-
-
-  
-// Prevent unauthenticated access
-
-if (!account && current.name !== 'login') {
   return (
-    <div className="phone">
-      <p role="status">جاري تسجيل الخروج...</p>
+    <div className={`phone ${current.name === 'preferences' ? 'phone--focus' : ''}`}>
+      {showHeader && (
+        <Header
+          canGoBack={stack.length > 1}
+          onBack={back}
+          favoritesCount={favorites.length}
+          onOpenFavorites={() => current.name !== 'favorites' && push('favorites')}
+        />
+      )}
+
+      {renderScreen()}
+
+      {WITH_NAV.includes(current.name) && (
+        <BottomNav activeId={NAV_ACTIVE[current.name]} onNavigate={(id) => reset(id)} />
+      )}
+      {toast && <Toast {...toast} onClose={closeToast} />}
     </div>
   );
-}
-
-const showHeader = current.name !== 'login';
-
-return (
-  <div className="phone">
-
-    {showHeader && (
-      <Header
-        canGoBack={stack.length > 1}
-        onBack={back}
-        favoritesCount={favorites.length}
-        onLogout={logout}
-        onOpenFavorites={() =>
-          current.name !== 'favorites' &&
-          push('favorites')
-        }
-      />
-    )}
-
-    {renderScreen()}
-
-    {WITH_NAV.includes(current.name) && (
-      <BottomNav
-        activeId={NAV_ACTIVE[current.name]}
-        onNavigate={(id) => reset(id)}
-      />
-    )}
-
-    {toast && (
-      <Toast
-        {...toast}
-        onClose={closeToast}
-      />
-    )}
-
-  </div>
-);
 }
