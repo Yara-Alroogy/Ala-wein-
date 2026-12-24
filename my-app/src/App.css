@@ -729,3 +729,66 @@ textarea.field__input { min-height: 110px; resize: vertical; }
 }
 .btn--outline:hover { background: #eef3fd; filter: none; }
 .google-btn { border-color: #8a7a55; }
+
+/* ===== Adaptive login: single role button after repeated input errors ===== */
+.role-buttons--single { grid-template-columns: 1fr; }
+
+
+/* ===== Solid header bar (logout no longer blends with the background) ===== */
+.app-header {
+  background: #fff;
+  border-bottom: 3px solid var(--brown);
+  box-shadow: 0 3px 8px rgba(74, 43, 12, 0.18);
+  padding: 8px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.logout-btn {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--brown);
+  background: #fff;
+  color: var(--brown);
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: 0 3px 0 var(--brown);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+.logout-btn:hover { background: #fdecec; }
+.logout-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brown); }
+
+/* ===== Category buttons look like real, pressable buttons ===== */
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  min-height: 64px;
+  background: #fff;
+  border: 2px solid var(--brown);
+  box-shadow: 0 4px 0 var(--brown);
+  color: var(--brown);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+.chip__icon { font-size: 26px; line-height: 1; }
+.chip__label { font-size: 12px; font-weight: 800; }
+.chip:hover { background: var(--green-soft, #e6f6d8); }
+.chip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brown); }
+.chip[aria-pressed='true'] {
+  background: var(--pink);
+  border-color: var(--brown);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--brown), inset 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+.chip:focus-visible, .logout-btn:focus-visible { outline: 3px solid #103d8a; outline-offset: 2px; }
+
+.phone.high-contrast .app-header { background: #000 !important; border-bottom-color: #fff; box-shadow: none; }
+.phone.high-contrast .chip, .phone.high-contrast .logout-btn { box-shadow: 0 4px 0 #fff; }
+.phone.high-contrast .chip[aria-pressed='true'] { background-color: #fff !important; box-shadow: none; }
+.phone.high-contrast .chip__label, .phone.high-contrast .chip__icon { background: transparent !important; color: #000 !important; }
+.phone.high-contrast .adaptive-highlight { outline-color: #fff !important; box-shadow: 0 0 0 4px #fff !important; }

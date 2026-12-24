@@ -14,6 +14,8 @@ export function getMatches(prefs, category) {
   );
 }
 
+const SHORT = { shopping: 'تسوق', culture: 'ثقافة', cafe: 'كافيهات', games: 'ألعاب', nature: 'طبيعة' };
+
 export default function Results({
   prefs,
   category,
@@ -45,7 +47,8 @@ export default function Results({
               onCategory(category === c.id ? null : c.id)
             }
           >
-            {c.icon}
+            <span className="chip__icon" aria-hidden="true">{c.icon}</span>
+            <span className="chip__label" aria-hidden="true">{SHORT[c.id]}</span>
           </button>
         ))}
       </div>

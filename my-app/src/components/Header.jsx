@@ -26,7 +26,7 @@ export default function Header({
       </div>
 
       <button
-        className="link-btn"
+        className="logout-btn"
         onClick={onLogout}
       >
         تسجيل الخروج
